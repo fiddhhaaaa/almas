@@ -38,7 +38,6 @@ class MedicineCreate(BaseModel):
     safety_stock: int
     lead_time_days: int
     expiry_date: date
-    initial_stock: Optional[int] = 0
 
 class MedicineUpdate(BaseModel):
     medicine_name: Optional[str] = None

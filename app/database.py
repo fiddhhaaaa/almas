@@ -10,7 +10,7 @@ load_dotenv()
 # Get database URL from environment or use default
 SQLALCHEMY_DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql+psycopg://postgres:postgres@localhost/almas"
+    "postgresql+psycopg://postgres:postgres@localhost/pharma"
 )
 
 try:

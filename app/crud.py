@@ -18,7 +18,7 @@ def create_user(db: Session, user: schemas.UserCreate):
         db_user = models.User(
             username=user.username,
             email=user.email,
-            hashed_password=hashed_pw
+            password=hashed_pw
         )
         print(f"User object created")
         
@@ -91,10 +91,13 @@ def update_medicine(db: Session, medicine_id: int, medicine_update: schemas.Medi
     return db_medicine
 
 def delete_medicine(db: Session, medicine_id: int):
-    db_medicine = get_medicine(db, medicine_id)
-    if db_medicine:
-        db.delete(db_medicine)
-        db.commit()
+    db_medicine = db.query(models.Medicine).filter(models.Medicine.medicine_id == medicine_id).first()
+    if not db_medicine:
+        return None
+    # remove child stock first to avoid FK NOT NULL violation
+    db.query(models.Stock).filter(models.Stock.medicine_id == medicine_id).delete(synchronize_session=False)
+    db.delete(db_medicine)
+    db.commit()
     return db_medicine
 
 def get_medicines_expiring_soon(db: Session, days_ahead: int = 30):
@@ -289,6 +292,17 @@ def calculate_reorder_level(db: Session, medicine_id: int):
         "reorder_level": reorder_level,
         "needs_reorder": get_stock(db, medicine_id).current_stock <= reorder_level if get_stock(db, medicine_id) else True
     }
+
+def update_reorder_level(db: Session, medicine_id: int, reorder_level: int):
+    """Update the reorder_level field for a medicine."""
+    db_medicine = db.query(models.Medicine).filter(models.Medicine.medicine_id == medicine_id).first()
+    if not db_medicine:
+        return None
+
+    db_medicine.reorder_level = int(reorder_level)
+    db.commit()
+    db.refresh(db_medicine)
+    return db_medicine
 
 def get_reorder_recommendations(db: Session):
     """Get list of medicines that need reordering"""

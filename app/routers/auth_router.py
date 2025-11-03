@@ -60,7 +60,7 @@ def signup(user: schemas.UserCreate, db: Session = Depends(get_db)):
         db_user = models.User(
             username=user.username,
             email=user.email,
-            hashed_password=hashed_password
+            password=hashed_password
         )
         
         steps_completed.append("Adding to session")
@@ -120,7 +120,7 @@ def login(user: schemas.UserLogin, db: Session = Depends(get_db)):
                 detail="Invalid credentials"
             )
         
-        if not auth.verify_password(user.password, db_user.hashed_password):
+        if not auth.verify_password(user.password, db_user.password):
             logger.warning(f"Invalid password for: {user.email}")
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,

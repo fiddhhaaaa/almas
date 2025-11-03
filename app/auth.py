@@ -3,7 +3,8 @@ from jose import JWTError, jwt
 from datetime import datetime, timedelta, timezone
 import os
 from dotenv import load_dotenv
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import APIKeyHeader
+
 
 load_dotenv()
 
@@ -11,7 +12,7 @@ SECRET_KEY = os.getenv("SECRET_KEY", "63e672a7cef759b4fd3a6b36d629db25a21c7cbe55
 ALGORITHM = os.getenv("ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
+oauth2_scheme = APIKeyHeader(name="Authorization")
 
 
 def hash_password(password: str) -> str:
@@ -26,11 +27,11 @@ def hash_password(password: str) -> str:
         raise
 
 
-def verify_password(plain_password: str, hashed_password: str) -> bool:
+def verify_password(plain_password: str, password: str) -> bool:
     """Verify a password against its hash"""
     try:
         password_bytes = plain_password.encode('utf-8')[:72]
-        hashed_bytes = hashed_password.encode('utf-8')
+        hashed_bytes = password.encode('utf-8')
         return bcrypt.checkpw(password_bytes, hashed_bytes)
     except Exception as e:
         print(f"Error verifying password: {e}")

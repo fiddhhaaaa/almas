@@ -20,8 +20,8 @@ class AlertService:
         alerts: List[Dict[str, Any]] = []
 
         for medicine, stock in medicines_with_stock:
-            # Use ML-based forecast service for reorder level calculation
-            reorder_info = self.forecast_service.calculate_dynamic_reorder_level(medicine.medicine_id)
+            # Use central CRUD helper (ML/statistical) for reorder level calculation
+            reorder_info = crud.calculate_reorder_level(self.db, medicine.medicine_id)
             if not reorder_info:
                 continue
 

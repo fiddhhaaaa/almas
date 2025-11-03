@@ -32,7 +32,8 @@ def get_medicine_forecast(medicine_id: int, db: Session = Depends(get_db)):
     if not prediction:
         raise HTTPException(status_code=404, detail="Forecast not available for this medicine")
     
-    reorder_info = forecast_service.calculate_dynamic_reorder_level(medicine_id)
+    # Use central CRUD helper for reorder info
+    reorder_info = crud.calculate_reorder_level(db, medicine_id)
     
     return {
         "prediction": prediction,
