@@ -59,6 +59,9 @@ def get_user_by_id(db: Session, user_id: int):
     return db.query(models.User).filter(models.User.id == user_id).first()
 
 # Medicine CRUD operations
+def get_medicine_by_name(db: Session, medicine_name: str):
+    return db.query(models.Medicine).filter(models.Medicine.medicine_name == medicine_name).first()
+
 def create_medicine(db: Session, medicine: schemas.MedicineCreate):
     db_medicine = models.Medicine(**medicine.dict())
     db.add(db_medicine)
@@ -179,12 +182,17 @@ def delete_alert(db: Session, alert_id: int):
     return db_alert
 
 # Sales Data CRUD operations
-def create_sales_data(db: Session, sales: schemas.SalesDataCreate):
-    db_sales = models.SalesData(**sales.dict())
-    db.add(db_sales)
+def update_sales_data(db: Session, medicine_id: int, sales_data: List[Dict]):
+    """Bulk update or create sales records for a medicine"""
+    for sale in sales_data:
+        db_sale = models.SalesData(
+            medicine_id=medicine_id,
+            quantity_sold=sale['quantity'],
+            sales_date=sale['date']  # Changed from sale_date to sales_date
+        )
+        db.add(db_sale)
     db.commit()
-    db.refresh(db_sales)
-    return db_sales
+    return True
 
 def get_sales_data(db: Session, medicine_id: int, skip: int = 0, limit: int = 100):
     return db.query(models.SalesData).filter(
@@ -194,8 +202,8 @@ def get_sales_data(db: Session, medicine_id: int, skip: int = 0, limit: int = 10
 def get_sales_data_by_date_range(db: Session, start_date: date, end_date: date):
     """Get sales data within a date range"""
     return db.query(models.SalesData).filter(
-        models.SalesData.sales_date >= start_date,
-        models.SalesData.sales_date <= end_date
+        models.SalesData.sales_date >= start_date,  # Changed from sale_date to sales_date
+        models.SalesData.sales_date <= end_date     # Changed from sale_date to sales_date
     ).all()
 
 def get_average_daily_usage(db: Session, medicine_id: int, days: int = 30):

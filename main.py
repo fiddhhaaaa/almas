@@ -5,12 +5,11 @@ from app.routers import (
     auth_router, 
     dashboard_router, 
     medicine_router, 
-    sales_router, 
+    demand_forecast_router,
     inventory_router,
     alerts_router,
     user_router,
-    stock_router,
-    forecast_router
+    stock_router
 )
 from app.services.scheduler_service import scheduler
 import logging
@@ -78,15 +77,14 @@ app.add_middleware(
 )
 
 # Include routers
-app.include_router(auth_router.router)
-app.include_router(dashboard_router.router)
-app.include_router(medicine_router.router)
-app.include_router(sales_router.router)
-app.include_router(inventory_router.router)
-app.include_router(alerts_router.router)
-app.include_router(user_router.router)
-app.include_router(stock_router.router)
-app.include_router(forecast_router.router)
+app.include_router(auth_router)
+app.include_router(dashboard_router)
+app.include_router(medicine_router)
+app.include_router(demand_forecast_router)
+app.include_router(inventory_router)
+app.include_router(alerts_router)
+app.include_router(user_router)
+app.include_router(stock_router)
 
 @app.get("/")
 def root():
@@ -99,10 +97,9 @@ def root():
             "auth": "/auth",
             "dashboard": "/dashboard",
             "medicines": "/medicines",
-            "sales": "/sales",
+            "demand-forecast": "/demand-forecast",
             "inventory": "/inventory",
             "alerts": "/alerts",
-            "forecast": "/forecast",
             "user": "/user"
         }
     }
